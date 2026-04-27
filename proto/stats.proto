@@ -1,0 +1,87 @@
+syntax = "proto3";
+
+package stats;
+
+option go_package = "github.com/example/stats-project/proto;statspb";
+
+// ============================================================
+// Stats Service
+// Exposes statistics for posts (social network) and promocodes
+// (loyalty platform).
+// ============================================================
+service StatsService {
+  // --- Posts (social network) ---
+  rpc GetPostStats(PostRequest) returns (StatsCounters);
+  rpc GetPostViewsDynamics(PostRequest) returns (DynamicsResponse);
+  rpc GetPostLikesDynamics(PostRequest) returns (DynamicsResponse);
+  rpc GetPostCommentsDynamics(PostRequest) returns (DynamicsResponse);
+  rpc GetTopPosts(TopRequest) returns (TopPostsResponse);
+  rpc GetTopUsersByPosts(TopRequest) returns (TopUsersResponse);
+
+  // --- Promocodes (loyalty platform) ---
+  rpc GetPromoStats(PromoRequest) returns (StatsCounters);
+  rpc GetPromoViewsDynamics(PromoRequest) returns (DynamicsResponse);
+  rpc GetPromoClicksDynamics(PromoRequest) returns (DynamicsResponse);
+  rpc GetPromoCommentsDynamics(PromoRequest) returns (DynamicsResponse);
+  rpc GetTopPromos(TopRequest) returns (TopPromosResponse);
+  rpc GetTopUsersByPromos(TopRequest) returns (TopUsersResponse);
+}
+
+// ============================================================
+// Request / Response messages
+// ============================================================
+message PostRequest {
+  string post_id = 1;
+}
+
+message PromoRequest {
+  string promo_id = 1;
+}
+
+// metric is one of: "view", "like", "comment", "click"
+message TopRequest {
+  string metric = 1;
+}
+
+message StatsCounters {
+  uint64 views = 1;
+  uint64 likes = 2;       // for posts
+  uint64 comments = 3;
+  uint64 clicks = 4;      // for promocodes
+}
+
+message DynamicsPoint {
+  string date = 1;   // YYYY-MM-DD
+  uint64 count = 2;
+}
+
+message DynamicsResponse {
+  repeated DynamicsPoint points = 1;
+}
+
+message TopPostEntry {
+  string post_id = 1;
+  uint64 count = 2;
+}
+
+message TopPostsResponse {
+  repeated TopPostEntry entries = 1;
+}
+
+message TopPromoEntry {
+  string promo_id = 1;
+  uint64 count = 2;
+}
+
+message TopPromosResponse {
+  repeated TopPromoEntry entries = 1;
+}
+
+message TopUserEntry {
+  string user_id = 1;
+  uint64 count = 2;
+}
+
+message TopUsersResponse {
+  repeated TopUserEntry entries = 1;
+}
